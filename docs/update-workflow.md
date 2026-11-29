@@ -70,7 +70,6 @@ jobs:
 | `commit-message` | Input (string)  | `chore(deps): update agent skills`   | No       | Commit message for the update PR                                       |
 | `dry-run`        | Input (boolean) | `false`                              | No       | Skip update and PR creation (validate workflow interface only)         |
 | `use-app-token` | Input (boolean) | `false` | No | Create the update PR with a GitHub App token from the devantler-tech GitHub token broker, so it triggers the caller's CI. devantler-tech repositories only, on `main` |
-| `APP_PRIVATE_KEY` | Secret | - | No | Retired and unused: the App token comes from the GitHub token broker. Still declared so callers that pass it keep working |
 
 > **Note:** The calling workflow must grant `contents: write` and `pull-requests: write` permissions.
 
