@@ -22,6 +22,9 @@ fail() {
 q() { yq -r "$1" "$workflow"; }
 
 # ── the flag ────────────────────────────────────────────────────────────────────────────────
+# The App token comes from the token broker, so no caller may be asked for a key again.
+[[ "$(q '.on.workflow_call.secrets // "none"')" == "none" ]] ||
+  fail "the workflow must declare no secrets"
 [[ "$(q '.on.workflow_call.inputs.pr-per-skill.type')" == "boolean" ]] ||
   fail "pr-per-skill must be a boolean workflow_call input"
 [[ "$(q '.on.workflow_call.inputs.pr-per-skill.default')" == "false" ]] ||

@@ -82,12 +82,6 @@ on:
         required: false
         default: false
         type: boolean
-    secrets:
-      APP_PRIVATE_KEY:
-        description: >-
-          Retired and unused: the App token comes from the GitHub token broker. Still declared so
-          callers that pass it keep working.
-        required: false
     outputs:
       skills:
         description: >-
