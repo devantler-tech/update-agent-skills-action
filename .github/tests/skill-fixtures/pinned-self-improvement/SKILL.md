@@ -6,6 +6,7 @@ metadata:
     github-pinned: 72f0f4c6a01e6a4ae59ec5297940dd309641de31
     github-ref: 72f0f4c6a01e6a4ae59ec5297940dd309641de31
     github-repo: https://github.com/devantler-tech/agent-plugins
+    github-repo-id: "1216062196"
     github-tree-sha: 93cd31deef392dfa73dd09042c1bc080033cd4f3
 name: self-improvement
 ---
