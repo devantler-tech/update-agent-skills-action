@@ -1069,10 +1069,15 @@ jobs:
     with:
       dry-run: true
       pr-per-skill: true
+  lint:
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@96c7c95f64d7a7e9815a868c5397856ee54bfa07 # v26.12.0
+    permissions:
+      contents: read
   ci-required-checks:
     name: CI - Required Checks
     if: ${{ always() }}
     needs:
+      - lint
       # ── .scripts/retry.sh (shared reliability helper) ──────────
       - test-retry-script
       # ── .scripts/ensure-gh-skill.sh (shared gh-skill bootstrap) ─
@@ -1090,15 +1095,15 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Require every behavior check
+      - name: Require lint and behavior checks
         env:
           JOB_RESULTS: ${{ toJSON(needs) }}
         shell: bash
         # These two reusable calls validate the dry-run interface; the callee
         # deliberately skips its credential-bearing jobs in that mode.
         run: |
-          jq -e 'to_entries | all(
+          jq -e 'has("lint") and (to_entries | all(
             if .key == "test-update-agent-skills" or .key == "test-update-agent-skills-per-skill"
             then (.value.result == "success" or .value.result == "skipped")
             else .value.result == "success" end
-          )' <<< "$JOB_RESULTS"
+          ))' <<< "$JOB_RESULTS"

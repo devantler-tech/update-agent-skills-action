@@ -8,7 +8,7 @@ ACTION_ACTIONLINT_ARGUMENTS:
   - -ignore
   - '^specifying action "\$/" in invalid format because ref is missing\. available formats are "\{owner\}/\{repo\}@\{ref\}" or "\{owner\}/\{repo\}/\{path\}@\{ref\}"$'
   - -ignore
-  - '^reusable workflow call "\$/\.github/workflows/update-agent-skills\.yaml" at "uses" is not following the format "owner/repo/path/to/workflow\.yml@ref" nor "\./path/to/workflow\.yml"\. see [h]ttps://docs\.github\.com/en/actions/learn-github-actions/reusing-workflows for more details$'
+  - '^reusable workflow call "\$/\.github/workflows/update-agent-skills\.yaml" at "uses" is not following the format "owner/repo/path/to/workflow\.yml@ref" nor "\./path/to/workflow\.yml"\. see https[:]//docs\.github\.com/en/actions/learn-github-actions/reusing-workflows for more details$'
   - -ignore
   - '^unexpected key "queue" for "concurrency" section\. expected one of "cancel-in-progress", "group"$'
   - -ignore
