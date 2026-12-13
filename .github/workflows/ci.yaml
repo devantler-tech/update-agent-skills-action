@@ -147,6 +147,8 @@ jobs:
         run: bash .github/tests/test-gh-digest-updater.sh
       - name: Verify release credentials
         run: bash .github/tests/test-release-credentials.sh
+      - name: Verify stale issue dispatch modes
+        run: bash .github/tests/test-stale-issues-dispatch.sh
       - name: "\U0001F512 Prepare real release digests without write authority"
         id: digest-candidate
         run: |

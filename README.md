@@ -140,11 +140,11 @@ A pin is a temporary hold, not a fork: name the issue that tracks its removal in
 
 ## Release recovery
 
-Releases run from protected `main`. To preview the next release without writing
-anything, dispatch the `Release` workflow on `main` with `dry-run` enabled:
+Releases run from protected `main`. Dispatch **Preview Release** on `main` to see the
+next version without publishing.
 
 ```sh
-gh workflow run release.yaml --ref main -f dry-run=true
+gh workflow run release-preview.yaml --ref main
 ```
 
 A dry run previews semantic-release's next version or reports that no release is
@@ -161,3 +161,9 @@ release also needs to be listed there. Confirm the published release's source
 commit and Marketplace version afterward. Do not move or delete the tag, or
 try to edit an immutable release; use a new patch release at the same reviewed
 commit if a published immutable release needs a separate Marketplace listing.
+
+## Stale issue triage
+
+**Stale Issue Triage** previews changes when run manually and applies them on its
+daily schedule. Dispatch **Apply Stale Issue Triage** to update issues and save
+triage progress immediately.
