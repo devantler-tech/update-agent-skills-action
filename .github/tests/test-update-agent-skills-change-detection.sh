@@ -114,7 +114,7 @@ new_skills "$skills"
 if PATH="$work/bin:$PATH" SCENARIO=aux-modified CALL_LOG="$work/root-calls" \
   GITHUB_ACTION_PATH="$action_dir" GITHUB_OUTPUT="$work/root-output" GH_TOKEN=stub-not-a-secret RETRY_MAX_ATTEMPTS=1 \
   INPUT_DIR="$skills/demo" INPUT_DRY_RUN=false INPUT_UNPIN=false INPUT_MARK_INTERNAL=false INPUT_PINS='' \
-  bash --noprofile --norc -eo pipefail "$script" > "$work/root-log" 2>&1; then
+  bash --noprofile --norc -eo pipefail "$script" >"$work/root-log" 2>&1; then
   fail 'the action accepted a skill directory that would broaden its update root'
 fi
 [[ ! -e "$work/root-calls" ]] || fail 'an unsafe skill-root input reached gh skill update'

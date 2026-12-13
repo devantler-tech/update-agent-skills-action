@@ -58,12 +58,13 @@ jobs:
           if [ "$attempts" -ne 3 ]; then
             echo "::error::expected 3 attempts before success, got $attempts"; exit 1
           fi
-          grep -Fxq successful-result "$stdout" &&
-            [ "$(wc -l <"$stdout" | tr -d ' ')" -eq 1 ] &&
-            grep -Fxq 'partial attempt 1' "$stderr" &&
-            grep -Fxq 'partial attempt 2' "$stderr" || {
-              echo '::error::retry lost failed-attempt diagnostics or contaminated the successful result'; exit 1;
-            }
+          if ! grep -Fxq successful-result "$stdout" ||
+            [ "$(wc -l <"$stdout" | tr -d ' ')" -ne 1 ] ||
+            ! grep -Fxq 'partial attempt 1' "$stderr" ||
+            ! grep -Fxq 'partial attempt 2' "$stderr"; then
+            echo '::error::retry lost failed-attempt diagnostics or contaminated the successful result'
+            exit 1
+          fi
           echo "✅ retry-then-succeed: succeeded on attempt 3 as expected"
 
           # 3. Always fails → exits non-zero with the command's status after N attempts.
@@ -80,9 +81,10 @@ jobs:
           RETRY_MAX_ATTEMPTS=1 bash "$retry" bash -c 'echo terminal-diagnostic; exit 7' >"$stdout" 2>"$stderr"
           status=$?
           set -e
-          [ "$status" -eq 7 ] && [ ! -s "$stdout" ] && grep -Fxq terminal-diagnostic "$stderr" || {
-            echo '::error::exhausted retry lost its status or terminal diagnostic'; exit 1;
-          }
+          if [ "$status" -ne 7 ] || [ -s "$stdout" ] || ! grep -Fxq terminal-diagnostic "$stderr"; then
+            echo '::error::exhausted retry lost its status or terminal diagnostic'
+            exit 1
+          fi
 
           # 4. No command given → usage error (exit 2).
           set +e
@@ -171,7 +173,7 @@ jobs:
           set +e
           out=$(unset REQUIRED; INSTALL_NAMESPACE=t bash "$script" 2>&1); status=$?
           set -e
-          if [ "$status" -eq 0 ] || ! printf '%s' "$out" | grep -q "REQUIRED"; then
+          if [ "$status" -eq 0 ] || ! grep -q "REQUIRED" <<<"$out"; then
             echo "::error::expected REQUIRED guard to fail; status=$status out=$out"; exit 1
           fi
           echo "✅ missing-REQUIRED: guarded as expected"
@@ -180,7 +182,7 @@ jobs:
           set +e
           out=$(unset INSTALL_NAMESPACE; REQUIRED=2.81.0 bash "$script" 2>&1); status=$?
           set -e
-          if [ "$status" -eq 0 ] || ! printf '%s' "$out" | grep -q "INSTALL_NAMESPACE"; then
+          if [ "$status" -eq 0 ] || ! grep -q "INSTALL_NAMESPACE" <<<"$out"; then
             echo "::error::expected INSTALL_NAMESPACE guard to fail; status=$status out=$out"; exit 1
           fi
           echo "✅ missing-INSTALL_NAMESPACE: guarded as expected"
@@ -199,12 +201,12 @@ jobs:
 
           # 3. gh already supports skill and satisfies REQUIRED → fast-return, no install.
           out=$(PATH="$okbin:$PATH" REQUIRED=2.0.0 INSTALL_NAMESPACE=t bash "$script" 2>&1)
-          if ! printf '%s' "$out" | grep -q "already supports"; then
+          if ! grep -q "already supports" <<<"$out"; then
             echo "::error::expected fast-return 'already supports'; out=$out"; exit 1
           fi
           echo "✅ satisfied: fast-returns without installing"
 
-          # 4. Unparseable gh --version output → 'could not determine version' error.
+          # 4. Invalid gh --version output → 'could not determine version' error.
           badver=$(mktemp -d)
           cat > "$badver/gh" <<'EOF'
           #!/usr/bin/env bash
@@ -218,10 +220,10 @@ jobs:
           set +e
           out=$(PATH="$badver:$PATH" REQUIRED=2.0.0 INSTALL_NAMESPACE=t bash "$script" 2>&1); status=$?
           set -e
-          if [ "$status" -eq 0 ] || ! printf '%s' "$out" | grep -q "Could not determine"; then
+          if [ "$status" -eq 0 ] || ! grep -q "Could not determine" <<<"$out"; then
             echo "::error::expected version-parse error; status=$status out=$out"; exit 1
           fi
-          echo "✅ unparseable-version: errored as expected"
+          echo "✅ invalid-version: errored as expected"
 
           # Fake gh WITHOUT skill support → forces fall-through to the install path,
           # where platform/arch are validated before any network download.
@@ -246,7 +248,7 @@ jobs:
           set +e
           out=$(PATH="$win:$PATH" REQUIRED=999.0.0 INSTALL_NAMESPACE=t bash "$script" 2>&1); status=$?
           set -e
-          if [ "$status" -eq 0 ] || ! printf '%s' "$out" | grep -q "only supported on Linux and macOS"; then
+          if [ "$status" -eq 0 ] || ! grep -q "only supported on Linux and macOS" <<<"$out"; then
             echo "::error::expected unsupported-platform error; status=$status out=$out"; exit 1
           fi
           echo "✅ unsupported-platform: errored before download"
@@ -262,7 +264,7 @@ jobs:
           set +e
           out=$(PATH="$badarch:$PATH" REQUIRED=999.0.0 INSTALL_NAMESPACE=t bash "$script" 2>&1); status=$?
           set -e
-          if [ "$status" -eq 0 ] || ! printf '%s' "$out" | grep -q "Unsupported arch"; then
+          if [ "$status" -eq 0 ] || ! grep -q "Unsupported arch" <<<"$out"; then
             echo "::error::expected unsupported-arch error; status=$status out=$out"; exit 1
           fi
           echo "✅ unsupported-arch: errored before download"
@@ -293,7 +295,7 @@ jobs:
           set +e
           out=$(PATH="$oldskill:$PATH" REQUIRED=999.0.0 INSTALL_NAMESPACE=t bash "$script" 2>&1); status=$?
           set -e
-          if [ "$status" -eq 0 ] || printf '%s' "$out" | grep -q "already supports" || ! printf '%s' "$out" | grep -q "Unsupported arch"; then
+          if [ "$status" -eq 0 ] || grep -q "already supports" <<<"$out" || ! grep -q "Unsupported arch" <<<"$out"; then
             echo "::error::expected too-old skill-capable gh to bypass fast-return and reach the arch check; status=$status out=$out"; exit 1
           fi
           echo "✅ stale-but-skill-capable: bypassed fast-return into install path"
@@ -341,7 +343,7 @@ jobs:
           out=$(PATH="$untrusted:$PATH" GH_MOCK_SCOPE_MARKER="$untrusted/scope" \
                 REQUIRED=999.0.0 INSTALL_NAMESPACE=t bash "$script" 2>&1); status=$?
           set -e
-          if [ "$status" -eq 0 ] || ! printf '%s' "$out" | grep -q "attestation verification failed"; then
+          if [ "$status" -eq 0 ] || ! grep -q "attestation verification failed" <<<"$out"; then
             echo "::error::expected substituted archive to be rejected; status=$status out=$out"; exit 1
           fi
           if [ -s "$untrusted/scope" ]; then
@@ -381,7 +383,7 @@ jobs:
           out=$(PATH="$wrongsum:$PATH" GH_MOCK_SCOPE_MARKER="$wrongsum/scope" \
                 REQUIRED=999.0.0 INSTALL_NAMESPACE=t bash "$script" 2>&1); status=$?
           set -e
-          if [ "$status" -eq 0 ] || ! printf '%s' "$out" | grep -q "does not match the digest published"; then
+          if [ "$status" -eq 0 ] || ! grep -q "does not match the digest published" <<<"$out"; then
             echo "::error::expected digest mismatch to be rejected even with a passing attestation; status=$status out=$out"; exit 1
           fi
           if [ -s "$wrongsum/scope" ]; then
@@ -430,7 +432,7 @@ jobs:
                 GH_MOCK_SCOPE_MARKER="$oldrelease/scope" \
                 REQUIRED=999.0.0 INSTALL_NAMESPACE=t bash "$script" 2>&1); status=$?
           set -e
-          if [ "$status" -eq 0 ] || ! printf '%s' "$out" | grep -q "is older than the requested"; then
+          if [ "$status" -eq 0 ] || ! grep -q "is older than the requested" <<<"$out"; then
             echo "::error::expected a downgraded release archive to be rejected; status=$status out=$out"; exit 1
           fi
           if [ -s "$oldrelease/scope" ]; then
@@ -524,10 +526,10 @@ jobs:
                 GITHUB_PATH="$pinned/ghpath" RUNNER_TEMP="$pinned/rt" \
                 REQUIRED=999.0.0 INSTALL_NAMESPACE=t bash "$pinned/ensure-gh-skill.sh" 2>&1); status=$?
           set -e
-          if [ "$status" -eq 0 ] || ! printf '%s' "$out" | grep -q "does not match the digest this repository pinned"; then
+          if [ "$status" -eq 0 ] || ! grep -q "does not match the digest this repository pinned" <<<"$out"; then
             echo "::error::expected a same-version substituted archive to be rejected by the pinned manifest; status=$status out=$out"; exit 1
           fi
-          if printf '%s' "$out" | grep -q "is older than the requested"; then
+          if grep -q "is older than the requested" <<<"$out"; then
             echo "::error::8e went vacuous: rejected by the version floor, not the manifest; out=$out"; exit 1
           fi
           if [ -s "$pinned/ghpath" ] || [ -e "$pinned/rt/t/bin/gh" ]; then
@@ -546,7 +548,7 @@ jobs:
                 GITHUB_PATH="$pinned/ghpath" RUNNER_TEMP="$pinned/rt" \
                 REQUIRED=999.0.0 INSTALL_NAMESPACE=t bash "$pinned/ensure-gh-skill.sh" 2>&1); status=$?
           set -e
-          if [ "$status" -ne 0 ] || ! printf '%s' "$out" | grep -q "against the reviewed digest pinned"; then
+          if [ "$status" -ne 0 ] || ! grep -q "against the reviewed digest pinned" <<<"$out"; then
             echo "::error::expected an archive matching the pinned digest to install cleanly; status=$status out=$out"; exit 1
           fi
           if [ ! -s "$pinned/ghpath" ] || [ ! -x "$pinned/rt/t/bin/gh" ]; then
@@ -565,7 +567,7 @@ jobs:
                 GITHUB_PATH="$pinned/ghpath" RUNNER_TEMP="$pinned/rt" \
                 REQUIRED=999.0.0 INSTALL_NAMESPACE=t bash "$pinned/ensure-gh-skill.sh" 2>&1); status=$?
           set -e
-          if [ "$status" -ne 0 ] || ! printf '%s' "$out" | grep -q "pins no digest for v999.0.0"; then
+          if [ "$status" -ne 0 ] || ! grep -q "pins no digest for v999.0.0" <<<"$out"; then
             echo "::error::expected an unpinned version to warn and install; status=$status out=$out"; exit 1
           fi
           echo "✅ unpinned-version: warns and falls through (additive, does not block consumers)"
@@ -580,7 +582,7 @@ jobs:
                 GITHUB_PATH="$pinned/ghpath" RUNNER_TEMP="$pinned/rt" \
                 REQUIRED=999.0.0 INSTALL_NAMESPACE=t bash "$pinned/ensure-gh-skill.sh" 2>&1); status=$?
           set -e
-          if [ "$status" -eq 0 ] || ! printf '%s' "$out" | grep -q "malformed sha256"; then
+          if [ "$status" -eq 0 ] || ! grep -q "malformed sha256" <<<"$out"; then
             echo "::error::expected a malformed manifest row to fail closed; status=$status out=$out"; exit 1
           fi
           if [ -s "$pinned/ghpath" ]; then
@@ -601,10 +603,10 @@ jobs:
                 GITHUB_PATH="$pinned/ghpath" RUNNER_TEMP="$pinned/rt" \
                 REQUIRED=999.0.0 INSTALL_NAMESPACE=t bash "$pinned/ensure-gh-skill.sh" 2>&1); status=$?
           set -e
-          if [ "$status" -eq 0 ] || ! printf '%s' "$out" | grep -q "malformed sha256"; then
+          if [ "$status" -eq 0 ] || ! grep -q "malformed sha256" <<<"$out"; then
             echo "::error::expected an EMPTY manifest digest to fail closed; status=$status out=$out"; exit 1
           fi
-          if printf '%s' "$out" | grep -q "pins no digest for v999.0.0"; then
+          if grep -q "pins no digest for v999.0.0" <<<"$out"; then
             echo "::error::8i went vacuous: empty digest took the no-row warning path, not the malformed path; out=$out"; exit 1
           fi
           if [ -s "$pinned/ghpath" ]; then
@@ -623,7 +625,7 @@ jobs:
                 GITHUB_PATH="$pinned/ghpath" RUNNER_TEMP="$pinned/rt" \
                 REQUIRED=999.0.0 INSTALL_NAMESPACE=t bash "$pinned/ensure-gh-skill.sh" 2>&1); status=$?
           set -e
-          if [ "$status" -eq 0 ] || ! printf '%s' "$out" | grep -q "malformed sha256"; then
+          if [ "$status" -eq 0 ] || ! grep -q "malformed sha256" <<<"$out"; then
             echo "::error::expected a TRUNCATED manifest row to fail closed; status=$status out=$out"; exit 1
           fi
           if [ -s "$pinned/ghpath" ]; then
@@ -663,7 +665,7 @@ jobs:
           set +e
           out=$(PATH="$nounzip" REQUIRED=999.0.0 INSTALL_NAMESPACE=t "$nounzip/bash" "$script" 2>&1); status=$?
           set -e
-          if [ "$status" -eq 0 ] || ! printf '%s' "$out" | grep -q "unzip is required"; then
+          if [ "$status" -eq 0 ] || ! grep -q "unzip is required" <<<"$out"; then
             echo "::error::expected unzip-missing guard to fire on the macOS zip path; status=$status out=$out"; exit 1
           fi
           echo "✅ macos-missing-unzip: guarded before download as expected"

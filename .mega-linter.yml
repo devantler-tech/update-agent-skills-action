@@ -1,0 +1,25 @@
+FLAVOR_SUGGESTIONS: false
+ERROR_ON_MISSING_EXEC_BIT: true
+FORMATTERS_DISABLE_ERRORS: false
+BASH_SHFMT_ARGUMENTS: [-i, "2", -ci]
+SPELL_CSPELL_ARGUMENTS: --no-show-suggestions
+# GitHub accepts these workflow forms. Keep unrelated actionlint diagnostics active.
+ACTION_ACTIONLINT_ARGUMENTS:
+  - -ignore
+  - '^specifying action "\$/" in invalid format because ref is missing\. available formats are "\{owner\}/\{repo\}@\{ref\}" or "\{owner\}/\{repo\}/\{path\}@\{ref\}"$'
+  - -ignore
+  - '^reusable workflow call "\$/\.github/workflows/update-agent-skills\.yaml" at "uses" is not following the format "owner/repo/path/to/workflow\.yml@ref" nor "\./path/to/workflow\.yml"\. see [h]ttps://docs\.github\.com/en/actions/learn-github-actions/reusing-workflows for more details$'
+  - -ignore
+  - '^unexpected key "queue" for "concurrency" section\. expected one of "cancel-in-progress", "group"$'
+  - -ignore
+  - '^property "(workflow_repository|workflow_sha)" is not defined in object type'
+
+# The bundled zizmor cannot parse GitHub's self-reference syntax.
+ACTION_ZIZMOR_CLI_EXECUTABLE: [/tmp/update-lint-zizmor/bin/zizmor]
+ACTION_ZIZMOR_PRE_COMMANDS:
+  - command: >-
+      uv pip install --no-deps --only-binary :all: --require-hashes
+      --target /tmp/update-lint-zizmor -r .github/zizmor-requirements.txt
+    cwd: workspace
+    run_before_linters: true
+    continue_if_failed: false

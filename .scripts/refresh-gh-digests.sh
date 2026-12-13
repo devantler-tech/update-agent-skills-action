@@ -39,7 +39,7 @@ tmp=$(mktemp -d "$(dirname "$manifest")/.gh-digests.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 # Snapshot the existing reviewed bytes before fetching or preparing replacement.
 # Read failures are errors, never an empty set of retained version pins.
-cat "$manifest" > "$tmp/original"
+cat "$manifest" >"$tmp/original"
 
 echo "Fetching $sums_url"
 if ! curl -q --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
@@ -75,14 +75,14 @@ done
 
 # Drop any existing rows for this version, keep everything else (comments, other
 # versions), then append the freshly fetched set and sort the data rows for a stable diff.
-awk '/^[[:space:]]*(#|$)/' "$tmp/original" > "$tmp/header"
-awk -F'\t' -v v="$version" '!/^[[:space:]]*(#|$)/ && $1 != v' "$tmp/original" > "$tmp/retained"
+awk '/^[[:space:]]*(#|$)/' "$tmp/original" >"$tmp/header"
+awk -F'\t' -v v="$version" '!/^[[:space:]]*(#|$)/ && $1 != v' "$tmp/original" >"$tmp/retained"
 {
   cat "$tmp/retained"
   printf '%b' "$rows"
-} | sort -t"$(printf '\t')" -k1,1V -k2,2 -k3,3 > "$tmp/data"
+} | sort -t"$(printf '\t')" -k1,1V -k2,2 -k3,3 >"$tmp/data"
 
-cat "$tmp/header" "$tmp/data" > "$tmp/manifest"
+cat "$tmp/header" "$tmp/data" >"$tmp/manifest"
 mv "$tmp/manifest" "$manifest"
 
-echo "Pinned $(printf '%b' "$rows" | grep -c . ) asset digest(s) for v${version} in $manifest"
+echo "Pinned $(printf '%b' "$rows" | grep -c .) asset digest(s) for v${version} in $manifest"

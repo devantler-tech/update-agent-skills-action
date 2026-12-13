@@ -37,14 +37,26 @@ if command -v gh >/dev/null 2>&1 && gh skill --help >/dev/null 2>&1; then
 fi
 
 case "$(uname -s)" in
-  Linux)   os=linux;  ext=tar.gz ;;
-  Darwin)  os=macOS;  ext=zip ;;
-  *) echo "::error::Automatic gh install is only supported on Linux and macOS. On $(uname -s) (e.g. Windows), preinstall gh >= ${REQUIRED} on the runner before this step."; exit 1 ;;
+  Linux)
+    os=linux
+    ext=tar.gz
+    ;;
+  Darwin)
+    os=macOS
+    ext=zip
+    ;;
+  *)
+    echo "::error::Automatic gh install is only supported on Linux and macOS. On $(uname -s) (e.g. Windows), preinstall gh >= ${REQUIRED} on the runner before this step."
+    exit 1
+    ;;
 esac
 case "$(uname -m)" in
-  x86_64|amd64) arch=amd64 ;;
-  arm64|aarch64) arch=arm64 ;;
-  *) echo "::error::Unsupported arch: $(uname -m)"; exit 1 ;;
+  x86_64 | amd64) arch=amd64 ;;
+  arm64 | aarch64) arch=arm64 ;;
+  *)
+    echo "::error::Unsupported arch: $(uname -m)"
+    exit 1
+    ;;
 esac
 
 # The release archive is executable input.  Verify its GitHub artifact
@@ -212,7 +224,7 @@ fi
 install_dir="${RUNNER_TEMP:-/tmp}/${INSTALL_NAMESPACE}/bin"
 mkdir -p "$install_dir"
 install "$candidate" "$install_dir/gh"
-echo "$install_dir" >> "$GITHUB_PATH"
+echo "$install_dir" >>"$GITHUB_PATH"
 export PATH="$install_dir:$PATH"
 hash -r
 gh --version

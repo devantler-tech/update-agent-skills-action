@@ -1,0 +1,6 @@
+remap = [
+  # GitHub's issuer identifier serves discovery metadata at the OpenID configuration endpoint.
+  '^https://token\.actions\.githubusercontent\.com/$ https://token.actions.githubusercontent.com/.well-known/openid-configuration',
+  # The manifest-only fixture references a companion file at its recorded upstream commit.
+  '^file:///.*/\.github/tests/skill-fixtures/pinned-self-improvement/references/replacement-evaluation\.md$ https://raw.githubusercontent.com/devantler-tech/agent-plugins/72f0f4c6a01e6a4ae59ec5297940dd309641de31/plugins/agentic-engineering/skills/self-improvement/references/replacement-evaluation.md',
+]

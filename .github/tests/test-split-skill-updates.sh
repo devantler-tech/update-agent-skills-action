@@ -46,7 +46,7 @@ touch -r "$work/racy-stamp" "$racy/.git/index"
 skill "$racy" skills/demo 'demo v2'
 touch -r "$work/racy-stamp" "$racy/skills/demo/SKILL.md"
 manifest="$(cd "$racy" && bash "$splitter" skills "$work/out-racy")" || fail 'racy-index fixture failed'
-[[ "$(jq -c . <<< "$manifest")" == '[{"slug":"demo","path":"skills/demo"}]' ]] || fail "a same-size edit disappeared from the patch: $manifest"
+[[ "$(jq -c . <<<"$manifest")" == '[{"slug":"demo","path":"skills/demo"}]' ]] || fail "a same-size edit disappeared from the patch: $manifest"
 echo 'ok: a same-size edit survives coarse stat timestamps in the copied index'
 
 repo="$work/repo"
@@ -167,14 +167,14 @@ git -C "$ignored" config user.name Fixture
 git -C "$ignored" config user.email fixture@example.invalid
 git -C "$ignored" config commit.gpgsign false
 skill "$ignored" skills/demo 'demo v1'
-printf '*.txt\n' > "$ignored/.gitignore"
-printf 'retained reference\n' > "$ignored/skills/demo/reference.txt"
+printf '*.txt\n' >"$ignored/.gitignore"
+printf 'retained reference\n' >"$ignored/skills/demo/reference.txt"
 git -C "$ignored" add .gitignore skills/demo/SKILL.md
 git -C "$ignored" add -f skills/demo/reference.txt
 git -C "$ignored" commit -qm base
-printf 'updated guidance\n' >> "$ignored/skills/demo/SKILL.md"
+printf 'updated guidance\n' >>"$ignored/skills/demo/SKILL.md"
 manifest="$(cd "$ignored" && bash "$splitter" skills "$work/out-ignored")" || fail 'tracked ignored-file fixture failed'
-[[ "$(jq -c . <<< "$manifest")" == '[{"slug":"demo","path":"skills/demo"}]' ]] || fail 'wrong ignored-file manifest'
+[[ "$(jq -c . <<<"$manifest")" == '[{"slug":"demo","path":"skills/demo"}]' ]] || fail 'wrong ignored-file manifest'
 files="$(git -C "$ignored" apply --numstat "$work/out-ignored/demo.patch" | cut -f3)"
 [[ "$files" == skills/demo/SKILL.md ]] || fail "an untouched tracked ignored file entered the patch: $files"
 echo 'ok: tracked ignored files are retained in the copied index'

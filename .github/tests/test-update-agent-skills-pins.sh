@@ -136,10 +136,10 @@ for pins in "" $'\n  \n'; do
 done
 new_skills
 before=$(tree_hash)
-( cd "$work/repo" && unset INPUT_PINS && PATH="$work/bin:$PATH" GITHUB_ACTION_PATH="$action_dir" \
+(cd "$work/repo" && unset INPUT_PINS && PATH="$work/bin:$PATH" GITHUB_ACTION_PATH="$action_dir" \
   GITHUB_OUTPUT="$work/github-output" GH_TOKEN=stub-not-a-secret RETRY_MAX_ATTEMPTS=1 \
   INPUT_DIR=.agents/skills INPUT_UNPIN=false INPUT_DRY_RUN=false INPUT_MARK_INTERNAL=false \
-  bash --noprofile --norc -eo pipefail "$script" ) >"$work/step.log" 2>&1 ||
+  bash --noprofile --norc -eo pipefail "$script") >"$work/step.log" 2>&1 ||
   fail "an unset pins input failed: $(cat "$work/step.log")"
 [[ "$(tree_hash)" == "$before" ]] || fail "an unset pins input changed files"
 echo "ok   off: no pins, no install call, no change"
@@ -204,7 +204,7 @@ refuse() { # <label> <pins> <expected message> [unpin] [stub]
   echo "ok   refused: $1"
 }
 refuse "short commit" ".agents/skills/git-commit 0123456" "not a full 40-character lowercase commit SHA"
-refuse "uppercase commit" ".agents/skills/git-commit $(tr a-f A-F <<< "$commit")" "not a full 40-character lowercase commit SHA"
+refuse "uppercase commit" ".agents/skills/git-commit $(tr a-f A-F <<<"$commit")" "not a full 40-character lowercase commit SHA"
 refuse "missing commit" ".agents/skills/git-commit" "expected '<skill-dir> <40-character commit>'"
 refuse "extra field" ".agents/skills/git-commit $commit extra" "expected '<skill-dir> <40-character commit>'"
 refuse "not installed" ".agents/skills/absent $commit" "is not an installed skill directory"

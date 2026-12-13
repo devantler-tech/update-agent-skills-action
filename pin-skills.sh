@@ -25,7 +25,10 @@ dry_run=false
 case "${2:-}" in
   "") ;;
   --dry-run) dry_run=true ;;
-  *) echo "::error::Unknown option: $2"; exit 1 ;;
+  *)
+    echo "::error::Unknown option: $2"
+    exit 1
+    ;;
 esac
 if [[ -z "$dir" || ! -d "$dir" ]]; then
   echo "::error::Directory not found: ${dir:-<empty>}"
@@ -33,7 +36,7 @@ if [[ -z "$dir" || ! -d "$dir" ]]; then
 fi
 root=$(cd "$dir" && pwd -P)
 
-if ! yq_help=$(yq --help 2>/dev/null) || ! grep -q -- '--front-matter' <<< "$yq_help"; then
+if ! yq_help=$(yq --help 2>/dev/null) || ! grep -q -- '--front-matter' <<<"$yq_help"; then
   echo "::error::mikefarah yq v4 with --front-matter support is required on PATH to pin skills."
   exit 1
 fi
@@ -49,15 +52,18 @@ retry() {
 # ── Validate every line first ──
 skills=() repos=() paths=() commits=() currents=() seen=$'\n'
 errors=0 n=0
-reject() { echo "::error::pins line $n ($1): $2"; errors=$((errors + 1)); }
+reject() {
+  echo "::error::pins line $n ($1): $2"
+  errors=$((errors + 1))
+}
 while IFS= read -r raw || [[ -n "$raw" ]]; do
   n=$((n + 1))
   line=${raw%%$'\r'}
   # Drop a trailing ` #` comment, then surrounding whitespace.
-  line=$(sed -e 's/[[:space:]]#.*$//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' <<< "$line")
+  line=$(sed -e 's/[[:space:]]#.*$//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' <<<"$line")
   [[ -z "$line" || "$line" == \#* ]] && continue
 
-  read -r skill commit extra <<< "$line"
+  read -r skill commit extra <<<"$line"
   if [[ -z "${commit:-}" || -n "${extra:-}" ]]; then
     reject "$line" "expected '<skill-dir> <40-character commit>'"
     continue

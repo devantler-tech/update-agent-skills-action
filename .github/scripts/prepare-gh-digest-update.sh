@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Resolve the shipped installer floor and prepare only its complete reviewed manifest.
 set -euo pipefail
-fail() { echo "::error::$*" >&2; exit 1; }
+fail() {
+  echo "::error::$*" >&2
+  exit 1
+}
 version=''
 declarations=(action.yml)
 if [[ -f .github/workflows/update-agent-skills.yaml ]]; then

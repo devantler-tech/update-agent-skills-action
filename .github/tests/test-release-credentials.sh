@@ -22,7 +22,10 @@ check_release() {
     (.jobs.release | has("secrets") | not)
   ' "$1" >/dev/null
 }
-check_release "$work/release.json" || { echo 'FAIL: release does not take its token from the GitHub token broker' >&2; exit 1; }
+check_release "$work/release.json" || {
+  echo 'FAIL: release does not take its token from the GitHub token broker' >&2
+  exit 1
+}
 for mutation in retired-mode inherit retired-key app-key no-oidc mutable live-preview side-effects; do
   # shellcheck disable=SC2016 # Literal GitHub expressions in boundary controls.
   case "$mutation" in
@@ -36,6 +39,9 @@ for mutation in retired-mode inherit retired-key app-key no-oidc mutable live-pr
     side-effects) change='.jobs.release.with["disable-issue-side-effects"]=false' ;;
   esac
   jq "$change" "$work/release.json" >"$work/mutated.json"
-  if check_release "$work/mutated.json"; then echo "FAIL: accepted $mutation release boundary" >&2; exit 1; fi
+  if check_release "$work/mutated.json"; then
+    echo "FAIL: accepted $mutation release boundary" >&2
+    exit 1
+  fi
 done
 echo 'PASS: actual release consumer uses the GitHub token broker and rejects eight unsafe changes'
