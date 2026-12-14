@@ -221,7 +221,7 @@ rm -f "$GH_STUB/repo.json"
 mv "$work/forge/acme/skills.git" "$work/forge/acme/gone.git"
 body="$(describe_update "$t1" "$t4")"
 has "$body" "| Repository state | unknown (the repository could not be read) |" "unreadable repository"
-has "$body" "| Compare | unknown: the upstream repository could not be fetched |" "unfetchable upstream"
+has "$body" "| Compare | unknown: the upstream repository could not be fetched |" "upstream could not be fetched"
 has "$(warning_block "$body")" "Whether the upstream repository is archived or renamed is unknown." "unreadable warning"
 mv "$work/forge/acme/gone.git" "$work/forge/acme/skills.git"
 active
@@ -230,7 +230,7 @@ lacks "$body" "evil" "invalid repository metadata"
 has "$body" "| Repository | unknown |" "an invalid new repository is not replaced by the previous one"
 has "$body" "| Previous source |" "a changed source"
 has "$(warning_block "$body")" "the skill's upstream source changed" "a changed source warning"
-echo "ok: an unreadable forge, an unfetchable upstream and invalid metadata are stated as unknown"
+echo "ok: unreadable forge, failed upstream fetch and invalid metadata are stated as unknown"
 
 # ── pinned tags: the old tag's own commit changed only the licence ───────────────────────────
 printf 'Apache License 2.0\n' >"$src/LICENSE"

@@ -84,7 +84,7 @@ fell_back b "the budget spent"
 fell_back c "the budget spent"
 calls "skills/a " "the budget spent"
 [[ "$(grep -c 'time budget for describing updates is spent' "$work/log")" == 2 ]] ||
-  fail "each skill left undescribed must be named in a warning:"$'\n'"$(cat "$work/log")"
+  fail "each skill without a description must be named in a warning:"$'\n'"$(cat "$work/log")"
 echo "ok: once the budget is spent, the remaining skills get the warning body and the step succeeds"
 
 # ── a describer that fails costs only its own skill ──────────────────────────────────────────

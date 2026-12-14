@@ -6,15 +6,18 @@ scratch="$(mktemp -d)"
 download_log="$scratch/download-directories"
 cleanup() {
   if [[ -f "$download_log" ]]; then
-    while IFS= read -r created; do rm -rf -- "$created"; done < "$download_log"
+    while IFS= read -r created; do rm -rf -- "$created"; done <"$download_log"
   fi
   rm -rf -- "$scratch"
 }
 trap cleanup EXIT
-fail() { echo "FAIL: $*" >&2; exit 1; }
+fail() {
+  echo "FAIL: $*" >&2
+  exit 1
+}
 mkdir -p "$scratch/bin" "$scratch/source" "$scratch/archive/gh_2.81.0_linux_amd64/bin" "$scratch/runtime"
 cp "$root/.scripts/ensure-gh-skill.sh" "$root/.scripts/retry.sh" "$scratch/source/"
-cat > "$scratch/version-producer" <<'PRODUCER'
+cat >"$scratch/version-producer" <<'PRODUCER'
 #!/usr/bin/env bash
 set -euo pipefail
 case "$1" in
@@ -33,11 +36,11 @@ case "$1" in
   *) exit 2 ;;
 esac
 PRODUCER
-cat > "$scratch/bin/uname" <<'UNAME'
+cat >"$scratch/bin/uname" <<'UNAME'
 #!/usr/bin/env bash
 case "$1" in -s) echo Linux ;; -m) echo "$OBS_ARCH" ;; *) exit 2 ;; esac
 UNAME
-cat > "$scratch/bin/curl" <<'CURL'
+cat >"$scratch/bin/curl" <<'CURL'
 #!/usr/bin/env bash
 set -euo pipefail
 [[ "$#" == 4 && "$1" == -fsSL && "$2" == -o ]] || exit 2
@@ -50,7 +53,7 @@ CURL
 chmod +x "$scratch/version-producer" "$scratch/bin/uname" "$scratch/bin/curl"
 OBS_NATIVE_MKTEMP="$(command -v mktemp)"
 export OBS_NATIVE_MKTEMP OBS_DOWNLOAD_DIRS="$download_log"
-cat > "$scratch/bin/mktemp" <<'MKTEMP'
+cat >"$scratch/bin/mktemp" <<'MKTEMP'
 #!/usr/bin/env bash
 set -euo pipefail
 created="$("$OBS_NATIVE_MKTEMP" "$@")"
@@ -65,20 +68,21 @@ if command -v sha256sum >/dev/null 2>&1; then
 else
   digest="$(shasum -a 256 "$scratch/gh_2.81.0_linux_amd64.tar.gz" | awk '{print $1}')"
 fi
-printf '%s  gh_2.81.0_linux_amd64.tar.gz\n' "$digest" > "$scratch/checksums"
-printf '2.81.0\tlinux\tamd64\t%s\n' "$digest" > "$scratch/source/gh-release-digests.tsv"
+printf '%s  gh_2.81.0_linux_amd64.tar.gz\n' "$digest" >"$scratch/checksums"
+printf '2.81.0\tlinux\tamd64\t%s\n' "$digest" >"$scratch/source/gh-release-digests.tsv"
 export PATH="$scratch/bin:$PATH" REQUIRED=2.81.0 RUNNER_TEMP="$scratch/runtime"
 export GITHUB_PATH="$scratch/github-path" OBS_COMPLETE="$scratch/complete"
 export OBS_ARCHIVE="$scratch/gh_2.81.0_linux_amd64.tar.gz" OBS_CHECKSUMS="$scratch/checksums"
 # Installed CLI: a current version must return; a stale one must reach installation.
 cp "$scratch/version-producer" "$scratch/bin/gh"
 for scenario in satisfied stale failed-producer; do
-  : > "$GITHUB_PATH"; rm -f "$OBS_COMPLETE"
+  : >"$GITHUB_PATH"
+  rm -f "$OBS_COMPLETE"
   export INSTALL_NAMESPACE="$scenario" OBS_ARCH=sparc64 OBS_VERSION=2.81.0 OBS_VERSION_EXIT=0
   [[ "$scenario" != stale ]] || OBS_VERSION=2.0.0
   [[ "$scenario" != failed-producer ]] || OBS_VERSION_EXIT=23
   rc=0
-  bash "$scratch/source/ensure-gh-skill.sh" > "$scratch/result" 2>&1 || rc=$?
+  bash "$scratch/source/ensure-gh-skill.sh" >"$scratch/result" 2>&1 || rc=$?
   [[ -e "$OBS_COMPLETE" ]] || fail "installed $scenario did not consume the complete version output"
   case "$scenario" in
     satisfied) if [[ "$rc" != 0 ]] || ! grep -q 'already supports' "$scratch/result"; then fail 'current CLI did not return normally'; fi ;;
@@ -88,7 +92,7 @@ for scenario in satisfied stale failed-producer; do
   [[ ! -s "$GITHUB_PATH" && ! -e "$RUNNER_TEMP/$scenario/bin/gh" ]] || fail 'installed probe published an archive'
 done
 # Downloaded CLI: real archive/digest handling, fixed network fixtures and scoped verifier.
-cat > "$scratch/bin/gh" <<'GH'
+cat >"$scratch/bin/gh" <<'GH'
 #!/usr/bin/env bash
 set -euo pipefail
 case "$*" in
@@ -101,13 +105,14 @@ GH
 chmod +x "$scratch/bin/gh"
 export OBS_ARCH=x86_64 OBS_ATTESTED="$scratch/attested"
 for scenario in downloaded-satisfied downloaded-stale downloaded-failed; do
-  : > "$download_log"
-  : > "$GITHUB_PATH"; rm -f "$OBS_COMPLETE" "$OBS_ATTESTED"
+  : >"$download_log"
+  : >"$GITHUB_PATH"
+  rm -f "$OBS_COMPLETE" "$OBS_ATTESTED"
   export INSTALL_NAMESPACE="$scenario" OBS_VERSION=2.81.0 OBS_VERSION_EXIT=0
   [[ "$scenario" != downloaded-stale ]] || OBS_VERSION=2.0.0
   [[ "$scenario" != downloaded-failed ]] || OBS_VERSION_EXIT=23
   rc=0
-  bash "$scratch/source/ensure-gh-skill.sh" > "$scratch/result" 2>&1 || rc=$?
+  bash "$scratch/source/ensure-gh-skill.sh" >"$scratch/result" 2>&1 || rc=$?
   [[ -e "$OBS_COMPLETE" && -e "$OBS_ATTESTED" ]] || fail "$scenario did not completely observe the verified candidate"
   case "$scenario" in
     downloaded-satisfied)
@@ -125,6 +130,6 @@ for scenario in downloaded-satisfied downloaded-stale downloaded-failed; do
   [[ -s "$download_log" ]] || fail "$scenario did not create a download directory"
   while IFS= read -r created; do
     [[ ! -e "$created" ]] || fail "$scenario left temporary download files"
-  done < "$download_log"
+  done <"$download_log"
 done
 printf 'GitHub CLI version observation: complete producers and failure boundaries passed\n'

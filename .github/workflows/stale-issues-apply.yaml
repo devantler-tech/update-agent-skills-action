@@ -1,0 +1,20 @@
+name: Apply Stale Issue Triage
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: stale-issues-caller
+  cancel-in-progress: false
+
+jobs:
+  triage:
+    if: ${{ github.repository_owner == 'devantler-tech' }}
+    uses: devantler-tech/.github/.github/workflows/triage-stale-issues.yaml@f15ec7126b4ce84308c5ef8ffe0d08eb026f2fa4 # v26.8.0
+    permissions:
+      issues: write
+      actions: write
+    with:
+      dry-run: false

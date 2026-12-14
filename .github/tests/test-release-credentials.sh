@@ -8,25 +8,37 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-yq -o=json '.' "$root/.github/workflows/release.yaml" >"$work/release.json"
 check_release() {
-  jq -e '
+  jq -e --argjson dry_run "$2" '
     .permissions == {} and (.jobs | keys) == ["release"] and
-    .on.workflow_dispatch.inputs["dry-run"].type == "boolean" and
-    .on.workflow_dispatch.inputs["dry-run"].default == false and
-    .jobs.release.with["dry-run"] == "${{ inputs.dry-run || false }}" and
+    (if $dry_run then .on == {"workflow_dispatch":null}
+     else .on == {"push":{"branches":["main"]},"workflow_dispatch":null} end) and
     (.jobs.release.uses | test("^devantler-tech/\\.github/\\.github/workflows/create-release\\.yaml@[0-9a-f]{40}$")) and
-    (.jobs.release.with | has("protected-release") | not) and
-    .jobs.release.with["disable-issue-side-effects"] == true and
+    .jobs.release.with == {
+      "dry-run":$dry_run,
+      "disable-issue-side-effects":true,
+      "warn-missing-breaking-bang":true
+    } and
     .jobs.release.permissions == {"id-token":"write"} and
     (.jobs.release | has("secrets") | not)
   ' "$1" >/dev/null
 }
-check_release "$work/release.json" || { echo 'FAIL: release does not take its token from the GitHub token broker' >&2; exit 1; }
-for mutation in retired-mode inherit retired-key app-key no-oidc mutable live-preview side-effects; do
+
+yq -o=json '.' "$root/.github/workflows/release.yaml" >"$work/release.json"
+yq -o=json '.' "$root/.github/workflows/release-preview.yaml" >"$work/preview.json"
+if ! check_release "$work/release.json" false || ! check_release "$work/preview.json" true; then
+  echo 'FAIL: release or preview changed its trigger, credentials or effect' >&2
+  exit 1
+fi
+if [[ "$(jq -r '.jobs.release.uses' "$work/release.json")" != "$(jq -r '.jobs.release.uses' "$work/preview.json")" ]]; then
+  echo 'FAIL: release and preview use different reusable workflow revisions' >&2
+  exit 1
+fi
+
+for mutation in retired-mode inherit retired-key app-key no-oidc mutable live-preview side-effects dispatch-input; do
   # shellcheck disable=SC2016 # Literal GitHub expressions in boundary controls.
   case "$mutation" in
-    live-preview) change='.on.workflow_dispatch.inputs["dry-run"].default=true' ;;
+    live-preview) change='.jobs.release.with["dry-run"]=true' ;;
     retired-mode) change='.jobs.release.with["protected-release"]=true' ;;
     inherit) change='.jobs.release.secrets="inherit"' ;;
     retired-key) change='.jobs.release.secrets={RELEASE_APP_PRIVATE_KEY:"${{ secrets.RELEASE_APP_PRIVATE_KEY }}"}' ;;
@@ -34,8 +46,18 @@ for mutation in retired-mode inherit retired-key app-key no-oidc mutable live-pr
     no-oidc) change='del(.jobs.release.permissions["id-token"])' ;;
     mutable) change='.jobs.release.uses="devantler-tech/.github/.github/workflows/create-release.yaml@main"' ;;
     side-effects) change='.jobs.release.with["disable-issue-side-effects"]=false' ;;
+    dispatch-input) change='.on.workflow_dispatch.inputs["dry-run"]={"type":"boolean","default":false}' ;;
   esac
   jq "$change" "$work/release.json" >"$work/mutated.json"
-  if check_release "$work/mutated.json"; then echo "FAIL: accepted $mutation release boundary" >&2; exit 1; fi
+  if check_release "$work/mutated.json" false; then
+    echo "FAIL: accepted $mutation release boundary" >&2
+    exit 1
+  fi
 done
-echo 'PASS: actual release consumer uses the GitHub token broker and rejects eight unsafe changes'
+
+jq '.jobs.release.with["dry-run"]=false' "$work/preview.json" >"$work/mutated.json"
+if check_release "$work/mutated.json" true; then
+  echo 'FAIL: the preview workflow accepted publication mode' >&2
+  exit 1
+fi
+echo 'PASS: release and preview use the GitHub token broker and enforce their own mode'

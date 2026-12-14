@@ -6,7 +6,10 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-fail() { echo "FAIL: $*" >&2; exit 1; }
+fail() {
+  echo "FAIL: $*" >&2
+  exit 1
+}
 workflow="$root/.github/workflows/refresh-gh-digests.yaml"
 # shellcheck disable=SC2016 # GitHub expressions are literal contract values.
 admission='${{ github.repository == '\''devantler-tech/update-agent-skills-action'\'' && github.ref == '\''refs/heads/main'\'' && github.workflow_ref == '\''devantler-tech/update-agent-skills-action/.github/workflows/refresh-gh-digests.yaml@refs/heads/main'\'' && (github.event_name == '\''schedule'\'' || github.event_name == '\''workflow_dispatch'\'') }}'
@@ -118,7 +121,10 @@ prepare() {
   (cd "$work/repo" && PATH="$work/bin:$PATH" CHECKSUMS="$work/sums" DOWNLOAD_CALLS="$work/downloads" \
     GITHUB_OUTPUT="$work/output" bash .github/scripts/prepare-gh-digest-update.sh) >"$work/log" 2>&1
 }
-prepare || { cat "$work/log"; fail 'healthy preparation failed'; }
+prepare || {
+  cat "$work/log"
+  fail 'healthy preparation failed'
+}
 if ! grep -qx 'version=2.90.0' "$work/output" || ! grep -qx changed=true "$work/output"; then
   fail 'wrong prepared version/outcome'
 fi
@@ -166,7 +172,8 @@ for corruption in version platform architecture digest fields duplicate; do
   : >"$work/output"
   if prepare; then fail "retained $corruption corruption authorized preparation"; fi
   grep -F 'Complete manifest validation failed' "$work/log" >/dev/null || {
-    cat "$work/log"; fail 'retained-row rejection did not reach manifest validation';
+    cat "$work/log"
+    fail 'retained-row rejection did not reach manifest validation'
   }
   [[ ! -s "$work/output" ]] || fail 'retained corruption produced eligibility outputs'
 done

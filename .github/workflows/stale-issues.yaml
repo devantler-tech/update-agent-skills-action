@@ -3,15 +3,14 @@ name: 🗂️ Stale Issue Triage
 
 on:
   pull_request:
-    paths: [.github/workflows/stale-issues.yaml]
+    paths:
+      [
+        .github/workflows/stale-issues.yaml,
+        .github/workflows/stale-issues-apply.yaml,
+      ]
   schedule:
     - cron: "39 5 * * *"
   workflow_dispatch:
-    inputs:
-      dry-run:
-        description: Preview without changing issues or saved progress.
-        type: boolean
-        default: true
 
 permissions: {}
 
@@ -28,4 +27,4 @@ jobs:
       issues: write
       actions: write
     with:
-      dry-run: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' && inputs.dry-run }}
+      dry-run: ${{ github.event_name != 'schedule' }}

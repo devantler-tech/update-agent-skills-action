@@ -15,7 +15,7 @@
 #
 # Everything read from upstream or from the skill's metadata is hostile: values are only rendered
 # after they match a strict pattern, and commit subjects only inside a fence they cannot close, with
-# controls stripped, `@` and `#` replaced by look-alikes and the length capped, so nothing in them
+# controls stripped, `@` and `#` replaced by lookalikes and the length capped, so nothing in them
 # can link, close, notify or restructure anything in the consuming repository. Upstream code is never
 # checked out or run: a blobless fetch reads commits and trees only.
 #
@@ -269,7 +269,7 @@ licence_files() {
   local dir="" rest="$2/" part
   while :; do
     upstream_git ls-tree "$1:$dir" 2>/dev/null |
-      awk -v prefix="$dir" -F '\t' 'tolower($2) ~ /^(licen[cs]e|copying|notice)([._-][a-z0-9._-]*)?$/ {
+      awk -v prefix="$dir" -F '\t' 'tolower($2) ~ /^(licence|license|copying|notice)([._-][a-z0-9._-]*)?$/ {
         split($1, meta, " ")
         if (meta[2] == "blob") print prefix $2 " " substr(meta[3], 1, 12)
       }'
@@ -333,7 +333,7 @@ commit_link() { # <tree> <commit> <upstream path at that commit>
   fi
 }
 # sanitise: one subject per line in, inert text out. Control characters go first, then `@`, `#`,
-# `GH-` references and URL schemes become look-alikes, then each line is capped.
+# `GH-` references and URL schemes become lookalikes, then each line is capped.
 sanitise() {
   LC_ALL=C tr -d '\000-\010\013-\037\177' |
     LC_ALL=C sed -e 's/@/＠/g' -e 's/#/＃/g' -e 's/[Gg][Hh]-/GH‐/g' -e 's#://#:∕∕#g' \
@@ -398,7 +398,7 @@ sanitise <"$work/subjects" >"$work/subjects.safe"
     echo
     echo "### Upstream commit subjects"
     echo
-    echo "Untrusted upstream text, shown as data. At signs, hash signs, GH- references and link schemes are replaced with look-alikes, so nothing in it links, closes or notifies anything here."
+    echo "Untrusted upstream text, shown as data. At signs, hash signs, GH- references and link schemes are replaced with lookalikes, so nothing in it links, closes or notifies anything here."
     echo
     echo "${fence}text"
     cat "$work/subjects.safe"
