@@ -6,7 +6,7 @@ jobs:
   release:
     permissions:
       id-token: write
-    uses: devantler-tech/.github/.github/workflows/create-release.yaml@f15ec7126b4ce84308c5ef8ffe0d08eb026f2fa4 # v26.8.0
+    uses: devantler-tech/.github/.github/workflows/create-release.yaml@3584c9fc7bcc8e16ee9127a336a25789e53c1f3e # v26.12.11
     with:
       dry-run: true
       disable-issue-side-effects: true
