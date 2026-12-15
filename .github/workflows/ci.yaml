@@ -16,7 +16,7 @@ jobs:
       contents: read
     steps:
       - name: "\U0001F512 Harden Runner"
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
       - name: "\U0001F4D1 Checkout"
@@ -131,7 +131,7 @@ jobs:
       contents: read
     steps:
       - name: "\U0001F512 Harden Runner"
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
       - name: "\U0001F4D1 Checkout"
@@ -741,7 +741,7 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     steps:
       - name: "\U0001F512 Harden Runner"
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
       - name: "\U0001F4D1 Checkout"
@@ -795,7 +795,7 @@ jobs:
       contents: read
     steps:
       - name: "\U0001F512 Harden Runner"
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
       - name: "\U0001F4D1 Checkout"
@@ -860,7 +860,7 @@ jobs:
       contents: read
     steps:
       - name: "\U0001F512 Harden Runner"
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
       - name: "\U0001F4D1 Checkout"
@@ -893,7 +893,7 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     steps:
       - name: "\U0001F512 Harden Runner"
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
       - name: "\U0001F4D1 Checkout"
@@ -1072,7 +1072,7 @@ jobs:
       dry-run: true
       pr-per-skill: true
   lint:
-    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@96c7c95f64d7a7e9815a868c5397856ee54bfa07 # v26.12.0
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@3584c9fc7bcc8e16ee9127a336a25789e53c1f3e # v26.12.11
     permissions:
       contents: read
   ci-required-checks:
