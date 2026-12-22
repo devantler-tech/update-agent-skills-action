@@ -1072,7 +1072,7 @@ jobs:
       dry-run: true
       pr-per-skill: true
   lint:
-    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@6be60517aa2b85d6172afd695a79e5c1c833401b # v26.18.0
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@c1b899d8d7169adb849e3765f2722b7f19fec533 # v26.21.23
     permissions:
       contents: read
   ci-required-checks:

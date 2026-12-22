@@ -40,7 +40,7 @@ check_boundary() {
       if:"${{ steps.prepare.outputs.changed == '\''true'\'' }}",
       with:{domain:"sts.platform.devantler.tech",scope:"devantler-tech/update-agent-skills-action",identity:"refresh-gh-digests"}}]) and
     ([$steps[]|select(.id=="pr")][0] as $pr |
-      $pr.uses == "peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1" and
+      $pr.uses == "peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03" and
       $pr.if == "${{ steps.prepare.outputs.changed == '\''true'\'' }}" and
       $pr.with."sign-commits" == true and $pr.with.draft == "always-true" and
       $pr.with."add-paths" == ".scripts/gh-release-digests.tsv" and
