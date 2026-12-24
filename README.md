@@ -117,7 +117,7 @@ still succeeds.
 - **The skill moved:** reinstall it from its new folder with `gh skill install`.
 - **The skill was removed:** delete your copy, or keep it and maintain it yourself.
 
-Pinned skills are left out. A skill that cannot be checked, for example because of a network error, gets its
+Pinned skills are left out, unless `unpin` is `true`. A skill that cannot be checked, for example because of a network error, gets its
 own warning and is not reported as gone.
 
 The examples pin verified releases. Check the

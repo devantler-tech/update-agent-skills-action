@@ -40,7 +40,7 @@ skill() { # <name> <github-path> [extra metadata line]
 }
 run() {
   : >"$work/requests"
-  PATH="$work/bin:$PATH" WORK="$work" bash "$script" "$work/skills" >"$work/out" 2>"$work/err" ||
+  PATH="$work/bin:$PATH" WORK="$work" bash "$script" "$work/skills" "$@" >"$work/out" 2>"$work/err" ||
     fail "the check must not fail the run: $(cat "$work/err")"
 }
 
@@ -66,6 +66,12 @@ if grep -qE 'pinned|local|body' "$work/requests"; then
 fi
 echo "ok: names the moved skill, and leaves present, released, pinned, local and unchecked ones out"
 
+# A run that releases pins also covers the pinned skills: `gh` leaves the pin of a gone one in place.
+run --unpin
+[[ "$(cat "$work/out")" == "$work/skills/moved"$'\n'"$work/skills/pinned" ]] ||
+  fail "with --unpin a pinned skill that is gone must be named, got: $(cat "$work/out")"
+echo "ok: --unpin covers pinned skills"
+
 # When the source has no release, the default branch alone decides.
 rm "$work/answers/repos_owner_source_releases_latest"
 run
@@ -79,8 +85,12 @@ run
 [[ ! -s "$work/out" ]] || fail "an unreadable source must report nothing as gone, got: $(cat "$work/out")"
 echo "ok: an unreadable source reports nothing as gone"
 
-# ── the action passes the result on ─────────────────────────────────────────────────────────
+# ── the action passes the choice and the result on ─────────────────────────────────────────────────────────
 action="$repo_root/action.yml"
 [[ "$(yq -r '.outputs."orphaned-skills".value' "$action")" == *steps.update.outputs.orphaned-skills* ]] ||
   fail "the action must expose orphaned-skills"
-echo "ok: the action exposes orphaned-skills"
+# shellcheck disable=SC2016 # compared as literal text
+grep -qF 'find-orphaned-skills.sh" "$INPUT_DIR" ${orphan_flags[@]+"${orphan_flags[@]}"}' \
+  <<<"$(yq -r '.runs.steps[] | select(.id == "update") | .run' "$action")" ||
+  fail "the action must pass its unpin choice on"
+echo "ok: the action exposes orphaned-skills and passes unpin on"

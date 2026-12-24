@@ -4,13 +4,16 @@
 # `gh skill update --all` says such a skill is up to date, so it would stop getting updates without
 # anyone noticing. A skill counts as gone only when both the source's default branch and its latest
 # release answer "not found" while the repository itself can be read. Any other answer is a warning on
-# stderr that the skill could not be checked. Pinned skills and skills without a source are left out.
+# stderr that the skill could not be checked. Skills without a source are left out, and so are pinned
+# skills unless the run releases pins.
 #
-# Usage: find-orphaned-skills.sh <dir>
+# Usage: find-orphaned-skills.sh <dir> [--unpin]
+#   --unpin  also check pinned skills
 #   Prints one skill directory per line. Never changes a file.
 set -euo pipefail
 
-dir=${1:?usage: find-orphaned-skills.sh <dir>}
+dir=${1:?usage: find-orphaned-skills.sh <dir> [--unpin]}
+unpin=${2:-}
 answer=$(mktemp)
 trap 'rm -f "$answer"' EXIT
 
@@ -63,7 +66,8 @@ find "$dir" -name .git -prune -o -type f -name SKILL.md -print0 | sort -z | whil
   repo=$(metadata "$file" github-repo)
   path=$(metadata "$file" github-path)
   path=${path%/SKILL.md}
-  if [[ -z "$repo" || -z "$path" || -n "$(metadata "$file" github-pinned)" ]]; then continue; fi
+  if [[ -z "$repo" || -z "$path" ]]; then continue; fi
+  if [[ "$unpin" != --unpin && -n "$(metadata "$file" github-pinned)" ]]; then continue; fi
   repo=${repo#https://github.com/}
   repo=${repo%.git}
   skill=${file%/SKILL.md}

@@ -204,7 +204,11 @@ runs:
 
         # `gh skill update` calls a skill up to date when its folder is gone at its source (#38). Name it
         # in the run, in its own output and in the text used for the update pull request.
-        orphaned=$(bash "${GITHUB_ACTION_PATH}/find-orphaned-skills.sh" "$INPUT_DIR")
+        orphan_flags=()
+        case "$INPUT_UNPIN" in
+          true|1|yes) orphan_flags+=(--unpin) ;;
+        esac
+        orphaned=$(bash "${GITHUB_ACTION_PATH}/find-orphaned-skills.sh" "$INPUT_DIR" ${orphan_flags[@]+"${orphan_flags[@]}"})
         while IFS= read -r skill; do
           if [ -n "$skill" ]; then
             echo "::warning::$skill is no longer at its source, so it gets no updates. Reinstall it from its new place, or remove it."
