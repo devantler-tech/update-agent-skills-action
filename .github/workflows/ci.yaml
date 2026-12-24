@@ -907,6 +907,10 @@ jobs:
       - name: "\U0001F9EA Test change detection covers each skill's whole directory"
         shell: bash
         run: bash .github/tests/test-update-agent-skills-change-detection.sh
+      # `gh skill update` calls a skill up to date when its folder is gone at its source (#38).
+      - name: "\U0001F9ED Test skills that are gone at their source are named"
+        shell: bash
+        run: bash .github/tests/test-update-agent-skills-orphaned.sh
       # Opt-in per-skill PRs (#1309): the splitter isolates each skill's update and fails closed on
       # a change outside every skill; the workflow keeps its single PR with the flag off.
       - name: "\U0001F9E9 Test the per-skill update splitter"
