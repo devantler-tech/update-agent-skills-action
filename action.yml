@@ -39,6 +39,9 @@ outputs:
   updated-skills:
     description: Raw stdout from `gh skill update --all` (blank when nothing changed)
     value: ${{ steps.update.outputs.updated-skills }}
+  orphaned-skills:
+    description: Installed skills whose folder is gone at their source, one directory per line; blank when there are none
+    value: ${{ steps.update.outputs.orphaned-skills }}
 runs:
   using: composite
   steps:
@@ -198,6 +201,21 @@ runs:
           fi
           echo "::endgroup::"
         done
+
+        # `gh skill update` calls a skill up to date when its folder is gone at its source (#38). Name it
+        # in the run, in its own output and in the text used for the update pull request.
+        orphaned=$(bash "${GITHUB_ACTION_PATH}/find-orphaned-skills.sh" "$INPUT_DIR")
+        while IFS= read -r skill; do
+          if [ -n "$skill" ]; then
+            echo "::warning::$skill is no longer at its source, so it gets no updates. Reinstall it from its new place, or remove it."
+            echo "! $skill is no longer at its source, so it gets no updates" >>"$out"
+          fi
+        done <<<"$orphaned"
+        {
+          echo "orphaned-skills<<EOF"
+          printf '%s\n' "$orphaned"
+          echo "EOF"
+        } >> "$GITHUB_OUTPUT"
 
         # An upstream update replaces the whole SKILL.md, so re-apply the internal flag after every
         # update rather than once. Dry-run promises no modification, so it never tags.

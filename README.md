@@ -107,6 +107,19 @@ pinned skill.
 
 A pin is a temporary hold, not a fork: name the issue that tracks its removal in a comment, and remove the line once the upstream problem is fixed. Removing the line does not release the skill by itself, because its `metadata.github-pinned` stays; reinstall the skill without `--pin`, or run once with `unpin: true`, which clears every pin under `dir`, to release it.
 
+### Skills that are gone at their source
+
+A source repository can move a skill to another folder or remove it. `gh skill update` then still reports
+the skill as up to date, so your copy stops getting updates. This action checks for that after every update.
+It names each such skill in a warning, in the `orphaned-skills` output and in `updated-skills`. The run
+still succeeds.
+
+- **The skill moved:** reinstall it from its new folder with `gh skill install`.
+- **The skill was removed:** delete your copy, or keep it and maintain it yourself.
+
+Pinned skills are left out. A skill that cannot be checked, for example because of a network error, gets its
+own warning and is not reported as gone.
+
 The examples pin verified releases. Check the
 [action releases](https://github.com/devantler-tech/update-agent-skills-action/releases) for a newer version.
 
@@ -137,10 +150,11 @@ skipped with `dry-run`. It requires mikefarah `yq` v4 (preinstalled on GitHub-ho
 
 ## Outputs
 
-| Name             | Description                                                                                                                                                                                                                                                                       |
-|------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `changed`        | `true` when any file in an installed skill's directory (the directory holding its `SKILL.md`) was added, removed or modified — content, executable bit or symlink target — so an update that touches only a bundled script, reference or template still counts; `false` otherwise |
-| `updated-skills` | Cleaned stdout from `gh skill update --all`, or `No installed skills found.` for an empty scan. Use `changed` to detect changes.                                                                                                                                                  |
+| Name              | Description                                                                                                                                                                                                                                                                       |
+|-------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `changed`         | `true` when any file in an installed skill's directory (the directory holding its `SKILL.md`) was added, removed or modified — content, executable bit or symlink target — so an update that touches only a bundled script, reference or template still counts; `false` otherwise |
+| `updated-skills`  | Cleaned stdout from `gh skill update --all`, or `No installed skills found.` for an empty scan. Use `changed` to detect changes.                                                                                                                                                  |
+| `orphaned-skills` | Installed skills whose folder is gone at their source, one directory per line; blank when there are none. See [Skills that are gone at their source](#skills-that-are-gone-at-their-source).                                                                                      |
 
 ## Requirements
 
