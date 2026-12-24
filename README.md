@@ -41,7 +41,7 @@ jobs:
           persist-credentials: false
 
       - id: update
-        uses: devantler-tech/update-agent-skills-action@25509e1cb271ba4e81410b45f4cfab0b39643501 # v2.0.6
+        uses: devantler-tech/update-agent-skills-action@f1024ad646b96c64c6afb640fe534bd9b5771f7d # v2.1.0
         with:
           dir: .agents/skills
 
@@ -74,7 +74,7 @@ For repositories that organise skills into subdirectories (e.g. a plugin marketp
 #   ...
 
 - id: update
-  uses: devantler-tech/update-agent-skills-action@25509e1cb271ba4e81410b45f4cfab0b39643501 # v2.0.6
+  uses: devantler-tech/update-agent-skills-action@f1024ad646b96c64c6afb640fe534bd9b5771f7d # v2.1.0
   with:
     dir: plugins   # discovers plugins/go/skills, plugins/github/skills, … and updates each
 ```
@@ -85,7 +85,7 @@ When a new upstream version of one skill is unsafe for your repository, hold tha
 
 ```yaml
 - id: update
-  uses: devantler-tech/update-agent-skills-action@25509e1cb271ba4e81410b45f4cfab0b39643501 # v2.0.6
+  uses: devantler-tech/update-agent-skills-action@f1024ad646b96c64c6afb640fe534bd9b5771f7d # v2.1.0
   with:
     dir: .agents/skills
     pins: |
@@ -109,12 +109,14 @@ A pin is a temporary hold, not a fork: name the issue that tracks its removal in
 
 ### Skills that are gone at their source
 
-A source repository can move a skill to another folder or remove it. `gh skill update` then still reports
+A source repository can move, rename or remove a skill. `gh skill update` then still reports
 the skill as up to date, so your copy stops getting updates. This action checks for that after every update.
 It names each such skill in a warning, in the `orphaned-skills` output and in `updated-skills`. The run
 still succeeds.
 
-- **The skill moved:** reinstall it from its new folder with `gh skill install`.
+- **The skill was moved or renamed:** delete your copy and install it from its new folder with `gh skill install`.
+  Look for a new name too, not only the old one. If your repository checks for hand-edited skills, that check may
+  reject the new copy until you allow it.
 - **The skill was removed:** delete your copy, or keep it and maintain it yourself.
 
 Pinned skills are left out, unless `unpin` is `true`. A skill that cannot be checked, for example because of a network error, gets its
