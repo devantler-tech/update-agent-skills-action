@@ -20,6 +20,7 @@
     "ghpath",
     "gitlink",
     "gpgsign",
+    "gsub",
     "inmeta",
     "interruptible",
     "ksail",

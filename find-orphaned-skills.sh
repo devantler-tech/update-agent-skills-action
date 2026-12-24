@@ -77,7 +77,7 @@ find "$dir" -name .git -prune -o -type f -name SKILL.md -print0 | sort -z | whil
     state=$(state_of "$repo" "$path")
   fi
   case "$state" in
-  gone) printf '%s\n' "${skill//$'\n'/ }" ;;
-  unknown) printf '%s\n' "::warning::Could not check whether the source of ${skill//$'\n'/ } still has it." >&2 ;;
+    gone) printf '%s\n' "${skill//$'\n'/ }" ;;
+    unknown) printf '%s\n' "::warning::Could not check whether the source of ${skill//$'\n'/ } still has it." >&2 ;;
   esac
 done
