@@ -1,8 +1,12 @@
 # Update Agent Skills
 
 Keep the agent skills in your repository up to date, the way Dependabot does for packages. This action
-checks every installed skill against the repository it came from, updates it, and tells you whether
-anything changed. You review the change in a pull request before your agents use it.
+checks every installed skill that is not pinned against the repository it came from, updates it, and tells
+you whether anything changed. With the workflow below, you review the change in a pull request before your
+agents use it.
+
+Install the skills you want updated without a pin. A pinned skill stays at its version until you
+[release the pin](#holding-a-skill-at-a-commit).
 
 It works with skills installed by [`gh skill`](https://github.blog/changelog/2026-04-16-manage-agent-skills-with-github-cli/)
 for any agent, such as GitHub Copilot and Claude Code. You need no lockfile: each `SKILL.md` names its own source.
@@ -10,6 +14,8 @@ for any agent, such as GitHub Copilot and Claude Code. You need no lockfile: eac
 ## Usage
 
 ### Scheduled update PR
+
+Set `dir` to the folder your skills are in. That is `.claude/skills` when you installed them for Claude Code only.
 
 When using `GITHUB_TOKEN` to open the pull request, enable **Allow GitHub Actions to create and approve pull requests** in the repository's [Actions settings](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository). The job permissions below do not enable that repository setting.
 
