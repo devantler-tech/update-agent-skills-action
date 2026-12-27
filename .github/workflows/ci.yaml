@@ -1076,9 +1076,11 @@ jobs:
       dry-run: true
       pr-per-skill: true
   lint:
-    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@ec7a8bcf39035857637460cce283a1df08a372f3 # v28.1.4
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@2b9c0ed7b7cf71bed1090b3902d317caed8524c0 # v28.3.2
     permissions:
       contents: read
+    with:
+      download-in-parallel: true # grype is the slowest check here, so the scan ends sooner
   ci-required-checks:
     name: CI - Required Checks
     if: ${{ always() }}
