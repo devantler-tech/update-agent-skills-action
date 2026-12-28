@@ -27,7 +27,7 @@ check_boundary() {
     ($steps | length) == 5 and all($steps[];
       (keys - ["name","id","if","uses","with","run"] | length) == 0) and
     ($steps[0] | del(.name)) == {
-      uses:"step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
+      uses:"step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c",
       with:{"egress-policy":"audit"}} and
     ([$steps[]|select(.id=="source")|{uses,with}] == [{
       uses:"actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
